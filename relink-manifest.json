@@ -1,44 +1,59 @@
 {
   "slug": "rebirth",
   "name": "Rebirth Project",
-  "description": "Portail des passagers d'Alterra pour l'événement Rebirth Project : programme, Meridian III en 3D, traversée, demande d'embarquement, dossier passager et intranet d'administration.",
+  "description": "Site d'Alterra pour l'événement Rebirth Project : programme, vaisseau en 3D, voyage et sessions, infos pratiques, médias, règlement, candidature, espace passager et intranet.",
   "url": "https://wecraft-inc.github.io/rebirth.civ/",
   "sections": [
     {
-      "key": "programme",
+      "key": "accueil",
       "label": "Le programme",
-      "description": "Accueil du portail Alterra (toujours visible)"
+      "description": "Accueil (toujours visible)"
     },
     {
       "key": "meridian",
-      "label": "Le Meridian III",
-      "description": "Le vaisseau en 3D"
+      "label": "Le vaisseau",
+      "description": "Le Meridian III en 3D"
     },
     {
-      "key": "traversee",
-      "label": "La traversée",
-      "description": "Les étapes et les 9 sauts (sessions)"
+      "key": "voyage",
+      "label": "Le voyage",
+      "description": "Parcours du passager et calendrier des sessions"
     },
     {
-      "key": "embarquement",
-      "label": "Embarquement",
-      "description": "Demande d'embarquement (candidature, 1 par compte Discord)",
+      "key": "infos",
+      "label": "Infos pratiques",
+      "description": "Informations joueurs (HRP)"
+    },
+    {
+      "key": "medias",
+      "label": "Médias",
+      "description": "Bandes-annonces, communiqués, lives, captures"
+    },
+    {
+      "key": "questions",
+      "label": "Questions",
+      "description": "Questions fréquentes"
+    },
+    {
+      "key": "apropos",
+      "label": "À propos",
+      "description": "Équipe, partenaires, crédits"
+    },
+    {
+      "key": "reglement",
+      "label": "Règlement",
+      "description": "Règlement de l'événement"
+    },
+    {
+      "key": "candidater",
+      "label": "Candidater",
+      "description": "Candidature (une par compte Discord)",
       "requires_auth": true
     },
     {
-      "key": "conditions",
-      "label": "Conditions de passage",
-      "description": "Le règlement, en articles"
-    },
-    {
-      "key": "service",
-      "label": "Service passagers",
-      "description": "Questions fréquentes sous forme de discussion"
-    },
-    {
-      "key": "dossier",
-      "label": "Dossier passager",
-      "description": "Carte de passager, suivi de la demande, liaison Minecraft",
+      "key": "compte",
+      "label": "Mon espace",
+      "description": "Carte de passager, suivi, liaison Minecraft",
       "requires_auth": true
     }
   ],

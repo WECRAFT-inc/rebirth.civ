@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alterra · Programme Meridian III</title>
-<meta name="description" content="Rebirth Project, événement Minecraft : le portail des passagers du Meridian III, par Alterra. Demande d'embarquement, vaisseau en 3D, conditions de passage.">
-<meta name="claude:search" content="Site roleplay de l'événement Minecraft Rebirth Project, présenté comme le portail des passagers de la société Alterra pour le voyage du vaisseau Meridian III : écran d'accès, vaisseau en 3D, demande d'embarquement en plusieurs étapes avec test d'affectation et tampon, carte de passager, service passagers en conversation, conditions de passage, panneau d'infos hors roleplay et intranet d'administration. Navigation le long d'une trajectoire en pointillés.">
-<meta property="og:title" content="Alterra · Programme Meridian III">
-<meta property="og:description" content="Une nouvelle Terre vous attend. Rebirth Project : 300 joueurs, 9 sessions.">
+<title>Alterra · Programme Meridian III · Destination Alpha du Centaure</title>
+<meta name="description" content="Rebirth Project, événement roleplay Minecraft gratuit : embarquez à bord du Meridian III, destination Alpha du Centaure. 300 places, sur candidature.">
+<meta property="og:title" content="Alterra · Une nouvelle Terre vous attend">
+<meta property="og:description" content="Rebirth Project : événement roleplay Minecraft gratuit, 300 places, sur candidature. Destination Alpha du Centaure.">
 <meta property="og:image" content="assets/banniere-meridian.webp">
+<meta name="theme-color" content="#070e1f">
 <link rel="icon" href="assets/patch-meridian.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,134 +19,187 @@
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="alterra" viewBox="0 0 40 34"><path d="M3 32 L20 3 L37 32" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="miter"/><path d="M9 23 H31" stroke="#ddb06d" stroke-width="3.4"/></symbol>
-  <symbol id="glyph" viewBox="0 0 64 20"><path d="M2 10 C10 6,14 6,18 10 C14 14,10 14,2 10Z" fill="#5fd8f2" opacity=".75"/><path d="M16 10 H58 l-7 -4 M58 10 l-7 4" fill="none" stroke="#f1eadb" stroke-width="2.2" stroke-linecap="round"/><g fill="none" stroke="#f1eadb" stroke-width="2"><ellipse cx="30" cy="10" rx="3" ry="7"/><ellipse cx="38" cy="10" rx="3" ry="7"/><ellipse cx="46" cy="10" rx="3" ry="7"/></g></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 <a class="skip" href="#main">Aller au contenu</a>
 
-<!-- ========== Écran d'accès (première visite) ========== -->
-<div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
-  <div class="gate-in">
-    <svg class="gate-logo"><use href="#alterra"/></svg>
-    <p class="gate-brand" id="gateTitle">Alterra · Portail des passagers</p>
-    <pre class="gate-log" id="gateLog" aria-live="polite"></pre>
-    <button class="btn" type="button" id="gateGo" hidden>Entrer sur le portail</button>
-    <p class="gate-hrp"><b>HRP</b> Vous êtes sur le site de l'événement Minecraft <i>Rebirth Project</i>. Les infos joueurs restent accessibles à tout moment par le bouton <b>HRP</b>.</p>
-  </div>
+<!-- ============ Bandeau d'annonce ============ -->
+<div class="annonce" id="annonce">
+  <span class="ann-dot" id="annDot"></span>
+  <span id="annTx">Programme Meridian III : les demandes d'embarquement ouvrent bientôt.</span>
+  <a href="#candidater" id="annLink">Préparer ma candidature</a>
+  <span class="ann-free">Gratuit · 300 places</span>
 </div>
 
-<!-- ========== En-tête ========== -->
-<header class="bar" id="bar">
-  <a class="logo" href="#programme" aria-label="Alterra, programme Meridian III : accueil">
-    <svg><use href="#alterra"/></svg>
-    <span><b>Alterra</b><small>Programme Meridian III</small></span>
-  </a>
-  <div class="bar-mid" aria-live="off"><span class="led"></span><span id="barStatus">Liaison Terre · Selene établie</span></div>
-  <div class="bar-act">
-    <a class="launch" href="#traversee" id="launchChip" title="Fenêtre de lancement"><small>Lancement</small><b id="launchTx">à annoncer</b></a>
-    <button class="hrp-btn" type="button" id="hrpBtn" aria-expanded="false" aria-controls="hrp"><b>HRP</b><span>Infos joueurs</span></button>
-    <a class="pass" href="#dossier" id="passChip"><span class="pass-av" id="passAv"></span><span id="passTx">Identification</span></a>
+<!-- ============ En-tête ============ -->
+<header class="top" id="top">
+  <div class="top-in">
+    <a class="logo" href="#accueil" aria-label="Alterra : accueil">
+      <svg><use href="#alterra"/></svg>
+      <span><b>Alterra</b><small>Programme Meridian III</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Navigation principale">
+      <a href="#accueil" data-nav="accueil">Le programme</a>
+      <a href="#meridian" data-nav="meridian">Le vaisseau</a>
+      <a href="#voyage" data-nav="voyage">Le voyage</a>
+      <a href="#infos" data-nav="infos">Infos pratiques</a>
+      <a href="#medias" data-nav="medias">Médias</a>
+      <a href="#questions" data-nav="questions">Questions</a>
+      <a href="#apropos" data-nav="apropos">À propos</a>
+    </nav>
+    <div class="top-act">
+      <a class="btn line" href="#reglement" data-nav="reglement">Règlement</a>
+      <a class="btn" href="#candidater" data-nav="candidater" data-cta>Candidater</a>
+      <a class="acct" href="#compte" id="acct" aria-label="Mon espace passager"><span class="acct-av" id="acctAv"><svg><use href="#i-user"/></svg></span><span class="acct-tx" id="acctTx">Mon espace</span></a>
+      <button class="burger" type="button" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
+    </div>
   </div>
 </header>
 <div class="apercu" id="apercu" hidden>Aperçu : connexion simulée, rien n'est envoyé.</div>
 
 <main id="main">
 
-<!-- ========== 1 · LE PROGRAMME ========== -->
-<section class="view" id="v-programme" data-title="Le programme">
+<!-- ============ ACCUEIL ============ -->
+<section class="view" id="v-accueil" data-title="Alterra · Programme Meridian III">
   <div class="hero" id="hero">
     <div class="sky" aria-hidden="true"></div>
-    <svg class="orbit" viewBox="0 0 1600 800" preserveAspectRatio="none" aria-hidden="true"><path d="M-40 700 C 480 640, 980 520, 1640 120"/></svg>
     <div class="planet" aria-hidden="true"></div>
     <div class="hero-ship" id="heroShip" aria-hidden="true"></div>
-    <div class="hero-txt">
-      <p class="kicker">Programme d'expédition · Mission E-M-03</p>
+    <div class="hero-in">
+      <p class="kicker">Alterra · Programme d'expédition Meridian III</p>
       <h1>Une nouvelle Terre vous attend.</h1>
-      <p class="lead">Le Meridian III quittera l'orbite lunaire avec trois cents passagers. Neuf sauts le séparent d'Alpha du Centaure. Alterra vous offre une place dans l'histoire.</p>
-      <div class="cta"><a class="btn" href="#embarquement" data-cta>Déposer une demande d'embarquement</a><a class="lnk" href="#meridian">Visiter le vaisseau</a></div>
+      <p class="lead">Le Meridian III quitte bientôt l'orbite lunaire avec trois cents passagers. <b>Destination : Alpha du Centaure.</b> Il reste une place à bord. Elle peut être la vôtre.</p>
+      <div class="hero-cta">
+        <a class="btn xl" href="#candidater" data-cta>Candidater</a>
+        <a class="btn xl line" href="#reglement">Lire le règlement</a>
+      </div>
+      <ul class="hero-proof">
+        <li><b>100 % gratuit</b></li><li><b>300</b> places</li><li><b>9</b> sessions de jeu</li><li>Minecraft Java 1.21.1</li>
+      </ul>
     </div>
-    <div class="flip-wrap">
-      <p class="flip-lbl" id="flipLbl">Fenêtre de lancement</p>
+    <aside class="board" aria-label="Prochain départ">
+      <div class="board-h"><span>Départ</span><span class="mono">E-M-03</span></div>
+      <dl class="board-rows">
+        <div><dt>De</dt><dd>Station Selene · orbite lunaire</dd></div>
+        <div><dt>Vers</dt><dd>Alpha du Centaure</dd></div>
+        <div><dt>Vaisseau</dt><dd>Meridian III</dd></div>
+        <div><dt>Statut</dt><dd id="boardStatus">Embarquement bientôt ouvert</dd></div>
+      </dl>
       <div class="flip" id="flip" aria-live="off"></div>
-      <p class="flip-sub" id="flipSub">Date communiquée prochainement</p>
-    </div>
+      <p class="board-sub" id="flipSub">Date de départ communiquée prochainement</p>
+    </aside>
+    <a class="scroll-cue" href="#vivre" aria-label="Découvrir"><span></span></a>
   </div>
 
-  <div class="manifesto">
-    <p class="m-lead">Rebirth<sup>™</sup>, une marque Alterra.</p>
-    <div class="m-row">
-      <div><b>300</b><span>passagers sélectionnés</span></div>
-      <div><b>9</b><span>sauts jusqu'à Alpha du Centaure</span></div>
-      <div><b>3</b><span>mondes candidats à la colonisation</span></div>
-      <div><b>11</b><span>nations du Conseil représentées</span></div>
-    </div>
-    <p class="hrp-note"><b>HRP</b> 300 joueurs, 9 sessions de 3 h 30 en deux quarts. Un saut par session.</p>
-  </div>
-
-  <div class="sect">
-    <header class="sect-h"><p class="kicker">Catégories de passage</p><h2>Quatre façons de partir</h2><p class="sub">Chaque passager voyage dans une catégorie, avec sa tenue, ses grades et ses devoirs à bord. Indiquez vos préférences dans votre demande : Alterra procède à l'affectation.</p></header>
-    <div class="cats" id="cats"></div>
-  </div>
-
+  <!-- le saut -->
   <div class="jump" id="jump">
     <div class="jump-stick">
       <canvas id="jumpCv" aria-hidden="true"></canvas>
-      <div class="jump-txt"><p data-step="0" class="on">Neuf sauts.</p><p data-step="1">Entre chacun, un vaisseau à garder en vie.</p><p data-step="2">À l'arrivée, un monde à choisir.</p></div>
-      <ol class="jump-bar" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
-    </div>
-  </div>
-
-  <div class="sect two-col">
-    <div>
-      <p class="kicker">À bord</p>
-      <h2>Rien ne fonctionne tout seul</h2>
-      <p class="sub">L'air, l'énergie, l'eau, la chaleur et les portes sont gérés par l'équipage depuis les consoles de bord. Chaque passager y a son rôle.</p>
-      <ul class="does">
-        <li><b>Air</b><span>Produire l'oxygène, filtrer le CO₂, tenir la pression de chaque compartiment.</span></li>
-        <li><b>Énergie</b><span>Équilibrer production et consommation avant que les plombs ne sautent.</span></li>
-        <li><b>Avaries</b><span>Incendies, brèches, pannes : réparer à bord ou en sortie dans le vide.</span></li>
-        <li><b>Accès</b><span>Badges, portes, quarts : qui entre où, et qui décide.</span></li>
-        <li><b>Colonie</b><span>Écrire les règles de la future société et choisir où se poser.</span></li>
-      </ul>
-    </div>
-    <figure class="screen">
-      <div class="screen-tabs" role="tablist" aria-label="Console de bord">
-        <button role="tab" aria-selected="true" data-shot="alertes" type="button">Alertes</button>
-        <button role="tab" aria-selected="false" data-shot="carte" type="button">Carte interstellaire</button>
-        <button role="tab" aria-selected="false" data-shot="manuel" type="button">Manuel de bord</button>
+      <div class="jump-txt">
+        <p data-step="0" class="on">Destination :<br>Alpha du Centaure.</p>
+        <p data-step="1">Entre la Terre et elle,<br>un vaisseau à garder en vie.</p>
+        <p data-step="2">À l'arrivée,<br>tout reste à construire.</p>
       </div>
-      <div class="screen-img"><img id="shot" src="assets/console/alertes.webp" alt="Console de bord Meridian : alertes critiques en cours" width="1400" height="1000" loading="lazy"></div>
-      <figcaption>Console de bord A.T.L.A.S., accessible depuis les terminaux du vaisseau.</figcaption>
-    </figure>
+    </div>
   </div>
 
-  <div class="sect" id="newsSect" hidden>
-    <header class="sect-h"><p class="kicker">Salle de presse</p><h2>Communiqués Alterra</h2></header>
-    <div class="news" id="news"></div>
+  <!-- ce que vous allez vivre -->
+  <div class="paper" id="vivre">
+    <div class="sect">
+      <header class="sect-h"><p class="kicker">L'expérience</p><h2>Ce que vous allez vivre</h2></header>
+      <div class="live4">
+        <article><span class="n">01</span><h3>Un vrai vaisseau</h3><p>1 224 mètres construits bloc par bloc, de la passerelle aux anneaux à gravité. Vous y vivrez.</p></article>
+        <article><span class="n">02</span><h3>Rien ne marche tout seul</h3><p>Air, énergie, pression : sans les mains de l'équipage, le vaisseau lâche.</p></article>
+        <article><span class="n">03</span><h3>Un rôle qui compte</h3><p>Ingénieur, soldat, mineur, cuisinier ou colon : chacun fait tourner la machine.</p></article>
+        <article><span class="n">04</span><h3>Une histoire qui vous écoute</h3><p>Vos choix et vos théories façonnent la suite de l'aventure.</p></article>
+      </div>
+      <figure class="console">
+        <div class="console-tabs" role="tablist" aria-label="Aperçu de la console de bord">
+          <button role="tab" aria-selected="true" data-shot="alertes" type="button">Alertes</button>
+          <button role="tab" aria-selected="false" data-shot="carte" type="button">Carte</button>
+          <button role="tab" aria-selected="false" data-shot="manuel" type="button">Manuel</button>
+        </div>
+        <img id="shot" src="assets/console/alertes.webp" alt="Console de bord A.T.L.A.S. : alertes en cours" width="1400" height="1000" loading="lazy">
+        <figcaption id="shotCap">Quand une alerte tombe, c'est à vous d'agir.</figcaption>
+      </figure>
+    </div>
   </div>
 
+  <!-- qui embarque -->
+  <div class="sect">
+    <header class="sect-h"><p class="kicker">Les passagers</p><h2>Qui embarque ?</h2><p class="sub">Quatre groupes vivent à bord. Vous ne choisissez pas le vôtre : il découle de votre personnage.</p></header>
+    <div class="cats" id="cats"></div>
+    <div class="note-crew">
+      <svg><use href="#alterra"/></svg>
+      <p><b>Les postes essentiels sont attribués avec vous.</b> Pour l'équipage et les travailleurs, l'organisation pourra vous proposer d'adapter votre personnage. Les meilleurs dossiers, par la qualité et la cohérence de leur roleplay, auront la chance de rejoindre l'équipage.</p>
+    </div>
+  </div>
+
+  <!-- carte d'embarquement -->
+  <div class="pass-sect" id="carte">
+    <div class="sect pass-grid">
+      <div class="pass-txt">
+        <p class="kicker">Votre billet</p>
+        <h2>Créez votre carte d'embarquement</h2>
+        <p class="sub">Donnez un nom à votre personnage. Alterra imprime votre carte : téléchargez-la, partagez-la, puis venez la valider en candidatant.</p>
+        <label class="field big"><span>Nom de votre personnage</span><input id="passName" maxlength="32" placeholder="ex. Lena Varga" autocomplete="off"></label>
+        <div class="row">
+          <button class="btn" type="button" id="passDl">Télécharger ma carte</button>
+          <button class="btn line" type="button" id="passShare" hidden>Partager</button>
+          <a class="lnk" href="#candidater" id="passGo">Candidater avec ce personnage <svg><use href="#i-arrow"/></svg></a>
+        </div>
+      </div>
+      <div class="pass-view"><canvas id="passCv" width="1600" height="640" role="img" aria-label="Aperçu de votre carte d'embarquement"></canvas></div>
+    </div>
+  </div>
+
+  <!-- comment embarquer -->
+  <div class="paper">
+    <div class="sect">
+      <header class="sect-h"><p class="kicker">Embarquer</p><h2>Trois étapes, et vous êtes à bord</h2></header>
+      <ol class="steps3">
+        <li><b>Lisez le règlement</b><span>Cinq minutes pour connaître les règles du voyage.</span><a href="#reglement">Le règlement</a></li>
+        <li><b>Candidatez</b><span>Connexion Discord, puis votre personnage en une dizaine de minutes. Brouillon enregistré à chaque étape.</span><a href="#candidater" data-cta>Candidater</a></li>
+        <li><b>Recevez votre affectation</b><span>L'organisation vous répond sur Discord et vous donne votre poste à bord.</span><a href="#voyage">Le calendrier</a></li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- communiqués et médias -->
+  <div class="sect" id="homeMedia" hidden>
+    <header class="sect-h row-h"><div><p class="kicker">Salle de presse</p><h2>Dernières nouvelles</h2></div><a class="lnk" href="#medias">Tous les médias <svg><use href="#i-arrow"/></svg></a></header>
+    <div class="home-media" id="homeMediaIn"></div>
+  </div>
+
+  <!-- appel final -->
   <div class="outro">
-    <img src="assets/banniere-meridian.webp" alt="Bannière du programme d'expédition Meridian III, mission E-M-03" width="1600" height="533" loading="lazy">
-    <div><p class="kicker">Ad novas terras</p><a class="btn" href="#embarquement" data-cta>Déposer une demande d'embarquement</a></div>
+    <img src="assets/banniere-meridian.webp" alt="" width="1600" height="533" loading="lazy">
+    <div class="outro-in">
+      <p class="kicker">Ad novas terras</p>
+      <h2>Le vaisseau partira.<br>Avec ou sans vous.</h2>
+      <p>Rebirth Project est 100 % gratuit. Pas de pack, pas de contrepartie : une équipe qui construit depuis des mois l'événement dont vous vous souviendrez.</p>
+      <div class="row"><a class="btn xl" href="#candidater" data-cta>Candidater</a><a class="btn xl line" href="#reglement">Lire le règlement</a></div>
+    </div>
   </div>
 </section>
 
-<!-- ========== 2 · LE MERIDIAN III ========== -->
+<!-- ============ LE VAISSEAU ============ -->
 <section class="view" id="v-meridian" data-title="Le Meridian III" hidden>
   <div class="viewer">
     <div class="viewer-stage" id="viewer3d"><p class="viewer-load" id="viewerLoad">Chargement du vaisseau…</p></div>
-    <div class="viewer-head"><p class="kicker">Vaisseau colon · Mission E-M-03</p><h1>Le Meridian III</h1><p class="viewer-model" id="modelLbl"></p></div>
-    <aside class="specs" aria-label="Fiche technique">
-      <h2>Fiche technique</h2>
-      <dl>
-        <div><dt>Longueur</dt><dd id="specLen">1 224 m</dd></div>
-        <div><dt>Anneaux</dt><dd>Alpha, Bêta, Gamma</dd></div>
-        <div><dt>Passagers</dt><dd>300</dd></div>
-        <div><dt>Propulsion</dt><dd>Antimatière, 9 sauts</dd></div>
-        <div><dt>Chantier</dt><dd>Orbite lunaire</dd></div>
-        <div><dt>Coque</dt><dd>Métaux de la station Selene</dd></div>
-        <div><dt>Ordinateur</dt><dd>A.T.L.A.S.</dd></div>
-      </dl>
-    </aside>
+    <div class="viewer-head"><p class="kicker">Vaisseau colon · Mission E-M-03</p><h1>Le Meridian III</h1><p class="viewer-sub">Le plus grand vaisseau jamais construit par Alterra. Tournez autour, il est à vous pour la traversée.</p></div>
+    <dl class="specs" aria-label="Fiche technique">
+      <div><dt>Longueur</dt><dd id="specLen">1 224 m</dd></div>
+      <div><dt>Anneaux à gravité</dt><dd>3</dd></div>
+      <div><dt>Passagers</dt><dd>300</dd></div>
+      <div><dt>Départ</dt><dd>Station Selene</dd></div>
+      <div><dt>Destination</dt><dd>Alpha du Centaure</dd></div>
+      <div><dt>Ordinateur de bord</dt><dd>A.T.L.A.S.</dd></div>
+    </dl>
     <div class="viewer-tools" role="toolbar" aria-label="Vue 3D">
       <button type="button" data-cam="profil" class="on">Profil</button>
       <button type="button" data-cam="trois">Trois-quarts</button>
@@ -155,106 +208,143 @@
       <button type="button" id="spinBtn" aria-pressed="true">Rotation</button>
       <button type="button" id="fsBtn">Plein écran</button>
     </div>
+    <p class="viewer-model mono" id="modelLbl"></p>
   </div>
+  <div class="cta-band"><p>Une cabine vous attend à bord.</p><a class="btn" href="#candidater" data-cta>Candidater</a></div>
+</section>
+
+<!-- ============ LE VOYAGE ============ -->
+<section class="view" id="v-voyage" data-title="Le voyage" hidden>
+  <div class="page-h"><p class="kicker">Votre voyage</p><h1>De la Terre à Alpha du Centaure</h1><p class="sub">Votre parcours de passager, puis le calendrier des sessions de jeu.</p></div>
   <div class="sect">
-    <header class="sect-h"><p class="kicker">Plan de bord</p><h2>Une ville entre les étoiles</h2><p class="sub">Métro central, trois anneaux à gravité, un atrium planté sous verrière. Les plans détaillés sont remis aux passagers à l'embarquement.</p></header>
-    <div class="places" id="places"></div>
+    <h2 class="h-sm">Votre parcours</h2>
+    <ol class="path" id="path"></ol>
   </div>
+  <div class="paper">
+    <div class="sect">
+      <header class="sect-h"><p class="kicker">HRP · Calendrier</p><h2>Les sessions</h2><p class="sub">9 sessions de 3 h 30 pour tous, précédées d'une pré-session réservée à l'équipage.</p></header>
+      <div class="sched" id="sched"></div>
+    </div>
+  </div>
+  <div class="cta-band"><p>Le départ approche. Votre dossier est-il prêt ?</p><a class="btn" href="#candidater" data-cta>Candidater</a></div>
 </section>
 
-<!-- ========== 3 · LA TRAVERSÉE ========== -->
-<section class="view" id="v-traversee" data-title="La traversée" hidden>
-  <div class="page-h"><p class="kicker">Votre voyage</p><h1>La traversée</h1><p class="sub">Du dépôt de votre demande jusqu'à Alpha du Centaure. Chaque saut du vaisseau correspond à une session de jeu.</p></div>
-  <div class="sect narrow"><ol class="voyage" id="voyage"></ol></div>
-  <div class="sect narrow">
-    <div class="hrp-box">
-      <p class="hrp-tag">HRP · Format de l'événement</p>
-      <dl class="facts" id="facts"></dl>
+<!-- ============ INFOS PRATIQUES ============ -->
+<section class="view" id="v-infos" data-title="Infos pratiques" hidden>
+  <div class="page-h"><p class="kicker">HRP · Pour les joueurs</p><h1>Infos pratiques</h1><p class="sub">Tout ce qu'il faut savoir pour participer à Rebirth Project, l'événement civilisation Minecraft.</p></div>
+  <div class="sect">
+    <div class="facts" id="facts"></div>
+  </div>
+  <div class="paper">
+    <div class="sect two">
+      <div><h2 class="h-sm">Avant de jouer</h2><ul class="check" id="prereq">
+        <li>Minecraft Java Edition, version 1.21.1</li>
+        <li>Le modpack Rebirth (NeoForge), donné aux joueurs retenus</li>
+        <li>Un compte Discord, pour candidater et suivre l'événement</li>
+        <li>Un micro, recommandé : on se parle à bord</li>
+      </ul></div>
+      <div><h2 class="h-sm">Rejoindre</h2><p class="sub">Les nouvelles, les réponses et les affectations passent par le Discord de l'événement.</p><div class="row"><a class="btn discord" id="infoDiscord" hidden rel="noopener">Rejoindre le Discord</a><a class="btn line" href="#candidater">Candidater</a></div></div>
     </div>
   </div>
 </section>
 
-<!-- ========== 4 · EMBARQUEMENT ========== -->
-<section class="view" id="v-embarquement" data-title="Demande d'embarquement" hidden>
-  <div class="page-h"><p class="kicker">Formulaire E-M-03/P</p><h1>Demande d'embarquement</h1><p class="sub">Une demande par personne. Elle est définitive une fois signée. Alterra vous répondra par votre canal de communication (Discord).</p></div>
-  <div class="sect narrow" id="applyBox">
-    <div class="panel" id="applyOut">
-      <h2>Identification requise</h2>
-      <p>Avant de déposer une demande, identifiez-vous auprès d'Alterra. <span class="hrp-in"><b>HRP</b> La connexion passe par Discord et le service ReLink : une seule candidature par compte.</span></p>
-      <button class="btn discord" type="button" data-login="embarquement">S'identifier avec Discord</button>
-    </div>
-    <div class="panel" id="applyClosed" hidden><h2 id="closedT">Guichet fermé</h2><p id="closedP"></p></div>
-    <div class="panel done" id="applyDone" hidden>
-      <div class="stamp" aria-hidden="true">Dossier reçu</div>
-      <h2>Votre demande est enregistrée</h2>
-      <p>Dossier <b class="mono" id="doneNo"></b>. Elle est en cours d'examen par le service des embarquements. Suivez son avancement depuis <a href="#dossier">votre dossier passager</a>.</p>
-    </div>
-    <div class="panel" id="applyErr" hidden><p></p><button class="btn ghost" type="button" id="applyRetry">Réessayer</button></div>
-    <form class="wiz" id="wiz" hidden novalidate>
-      <ol class="wiz-steps" id="wizSteps"></ol>
-      <div class="wiz-body" id="wizBody"></div>
-      <p class="wiz-err" role="status" id="wizErr"></p>
-      <div class="wiz-nav"><button class="btn ghost" type="button" id="wizPrev">Retour</button><button class="btn" type="button" id="wizNext">Continuer</button></div>
-    </form>
+<!-- ============ MÉDIAS ============ -->
+<section class="view" id="v-medias" data-title="Médias" hidden>
+  <div class="page-h"><p class="kicker">Salle de presse Alterra</p><h1>Médias</h1><p class="sub">Bandes-annonces, communiqués, lives et images du voyage.</p></div>
+  <div class="sect" id="mTrailers"><h2 class="h-sm">Bandes-annonces</h2><div class="videos" id="videos"></div></div>
+  <div class="sect" id="mNews"><h2 class="h-sm">Communiqués</h2><div class="news" id="news"></div></div>
+  <div class="sect" id="mLives"><h2 class="h-sm">En direct</h2><p class="sub">Les joueurs qui diffusent le voyage.</p><div class="lives" id="lives"></div></div>
+  <div class="sect" id="mShots"><h2 class="h-sm">Captures</h2><div class="shots" id="shots"></div></div>
+</section>
+
+<!-- ============ QUESTIONS ============ -->
+<section class="view" id="v-questions" data-title="Questions" hidden>
+  <div class="page-h"><p class="kicker">Service passagers</p><h1>Questions fréquentes</h1><p class="sub">Les réponses officielles de l'organisation. Une autre question ? Le service passagers répond en bas à droite de l'écran.</p></div>
+  <div class="sect narrow"><div class="faq" id="faq"></div>
+    <div class="row mt"><button class="btn" type="button" data-open-chat>Poser une question</button><a class="btn line" id="faqDiscord" hidden rel="noopener">Demander sur Discord</a></div>
   </div>
 </section>
 
-<!-- ========== 5 · CONDITIONS ========== -->
-<section class="view" id="v-conditions" data-title="Conditions de passage" hidden>
-  <div class="page-h"><p class="kicker">Contrat de passage · Conditions générales</p><h1>Conditions de passage</h1><p class="sub">Tout passager s'engage à les respecter avant, pendant et après le voyage. <span class="hrp-in"><b>HRP</b> C'est le règlement de l'événement.</span></p></div>
+<!-- ============ À PROPOS ============ -->
+<section class="view" id="v-apropos" data-title="À propos" hidden>
+  <div class="page-h"><p class="kicker">HRP · Qui sommes-nous ?</p><h1>À propos de Rebirth Project</h1><p class="sub" id="aboutTx">Rebirth Project est un événement civilisation roleplay sur Minecraft, imaginé par l'équipe WECRAFT : un vaisseau construit bloc par bloc, un mod écrit sur mesure et une histoire que les joueurs écrivent avec nous. L'événement est entièrement gratuit.</p></div>
+  <div class="sect" id="aStaff"><h2 class="h-sm">L'équipe</h2><div class="people" id="staff"></div></div>
+  <div class="paper"><div class="sect" id="aPartners"><h2 class="h-sm">Partenaires</h2><div class="partners" id="partners"></div>
+    <div class="panel lite"><b>Créateur, studio ou communauté ?</b><p>Vous voulez couvrir l'événement ou y participer avec votre communauté ? Écrivez-nous sur Discord.</p><a class="btn sm line" id="partDiscord" hidden rel="noopener">Nous contacter</a></div>
+  </div></div>
+  <div class="sect" id="aCredits"><h2 class="h-sm">Crédits</h2><dl class="credits" id="credits"></dl></div>
+</section>
+
+<!-- ============ RÈGLEMENT ============ -->
+<section class="view" id="v-reglement" data-title="Règlement" hidden>
+  <div class="page-h"><p class="kicker">Conditions de passage</p><h1>Règlement</h1><p class="sub">Tout passager s'engage à le respecter avant, pendant et après le voyage. Lisez-le avant de candidater.</p></div>
   <div class="sect narrow">
     <article class="contract">
-      <header><svg><use href="#alterra"/></svg><div><b>Alterra Corporation</b><span>Service des embarquements · Lyon</span></div><span class="ref mono">Réf. E-M-03/CG</span></header>
+      <header><svg><use href="#alterra"/></svg><div><b>Alterra</b><span>Service des embarquements</span></div><span class="ref mono">Réf. E-M-03/CG</span></header>
       <ol class="articles" id="rules"></ol>
-      <footer class="sign" id="signBox">
+      <footer class="sign">
         <p>Lu et approuvé par le passager :</p>
-        <button class="btn" type="button" id="signBtn">Parapher les conditions</button>
+        <button class="btn" type="button" id="signBtn">J'ai lu et j'accepte le règlement</button>
         <p class="signed" id="signed" hidden></p>
+        <a class="btn" href="#candidater" id="signNext" hidden>Continuer vers la candidature</a>
       </footer>
     </article>
   </div>
 </section>
 
-<!-- ========== 6 · SERVICE PASSAGERS ========== -->
-<section class="view" id="v-service" data-title="Service passagers" hidden>
-  <div class="page-h"><p class="kicker">Questions fréquentes</p><h1>Service passagers</h1><p class="sub">Choisissez une question, un agent d'Alterra vous répond. Pour le reste, le Discord de l'événement.</p></div>
+<!-- ============ CANDIDATER ============ -->
+<section class="view" id="v-candidater" data-title="Candidater" hidden>
+  <div class="page-h"><p class="kicker">Demande d'embarquement · Formulaire E-M-03/P</p><h1>Candidater</h1><p class="sub">Une candidature par personne. Une dizaine de minutes, enregistrée à chaque étape. Réponse de l'organisation sur Discord.</p></div>
   <div class="sect narrow">
-    <div class="chat">
-      <div class="chat-head"><span class="chat-av"><svg><use href="#alterra"/></svg></span><div><b>Service passagers</b><span><i class="led"></i> en ligne</span></div></div>
-      <div class="chat-log" id="chatLog" aria-live="polite"></div>
-      <div class="chat-q" id="chatQ" aria-label="Questions"></div>
+    <div class="panel" id="applyOut">
+      <h2>Identifiez-vous pour commencer</h2>
+      <p>La candidature est liée à votre compte Discord : une seule par personne, et c'est là que l'organisation vous répondra.</p>
+      <button class="btn discord" type="button" data-login="candidater">Se connecter avec Discord</button>
+      <p class="hint">Pas encore lu le règlement ? <a href="#reglement">C'est par ici</a>, il faut l'accepter pour candidater.</p>
     </div>
+    <div class="panel" id="applyClosed" hidden><h2 id="closedT">Candidatures bientôt ouvertes</h2><p id="closedP"></p><a class="btn line" href="#carte" data-gohome>En attendant, créez votre carte d'embarquement</a></div>
+    <div class="panel done" id="applyDone" hidden>
+      <div class="stamp" aria-hidden="true">Dossier reçu</div>
+      <h2>Votre candidature est enregistrée</h2>
+      <p>Dossier <b class="mono" id="doneNo"></b>. L'organisation l'examine et vous répondra sur Discord. Suivez-la depuis <a href="#compte">votre espace</a>.</p>
+      <div class="row"><a class="btn" href="#carte" data-gohome>Télécharger ma carte d'embarquement</a><a class="btn line" id="doneDiscord" hidden rel="noopener">Rejoindre le Discord</a></div>
+    </div>
+    <div class="panel" id="applyErr" hidden><p></p><button class="btn line" type="button" id="applyRetry">Réessayer</button></div>
+    <form class="wiz" id="wiz" hidden novalidate>
+      <div class="wiz-top"><ol class="wiz-steps" id="wizSteps"></ol><p class="wiz-meta" id="wizMeta"></p></div>
+      <div class="wiz-body" id="wizBody"></div>
+      <p class="wiz-err" role="status" id="wizErr"></p>
+      <div class="wiz-nav"><button class="btn line" type="button" id="wizPrev">Retour</button><button class="btn" type="button" id="wizNext">Continuer</button></div>
+    </form>
   </div>
 </section>
 
-<!-- ========== DOSSIER PASSAGER ========== -->
-<section class="view" id="v-dossier" data-title="Dossier passager" hidden>
-  <div class="page-h"><p class="kicker">Espace personnel</p><h1>Dossier passager</h1></div>
+<!-- ============ MON ESPACE ============ -->
+<section class="view" id="v-compte" data-title="Mon espace passager" hidden>
+  <div class="page-h"><p class="kicker">Espace passager</p><h1>Mon espace</h1></div>
   <div class="sect narrow">
     <div class="panel" id="dosOut">
-      <h2>Identification</h2>
-      <p>Votre dossier regroupe votre carte de passager, l'avancement de votre demande et la liaison de votre empreinte Minecraft. <span class="hrp-in"><b>HRP</b> Compte ReLink via Discord, commun aux événements WECRAFT et du Refuge.</span></p>
-      <button class="btn discord" type="button" data-login="dossier">S'identifier avec Discord</button>
+      <h2>Connexion</h2>
+      <p>Votre espace regroupe votre carte de passager, le suivi de votre candidature et la liaison de votre compte Minecraft.</p>
+      <button class="btn discord" type="button" data-login="compte">Se connecter avec Discord</button>
     </div>
     <div id="dosIn" hidden>
+      <p class="hello" id="hello"></p>
       <div class="idcard">
         <div class="id-top"><svg><use href="#alterra"/></svg><span>Carte de passager · Meridian III</span><span class="mono" id="idNo"></span></div>
         <div class="id-mid">
           <div class="id-photo" id="idPhoto"></div>
           <dl>
             <div><dt>Nom</dt><dd id="idName"></dd></div>
-            <div><dt>Catégorie</dt><dd id="idCat">En attente d'affectation</dd></div>
-            <div><dt>Empreinte Minecraft</dt><dd id="idMc"></dd></div>
+            <div><dt>Affectation</dt><dd id="idCat">À déterminer</dd></div>
+            <div><dt>Compte Minecraft</dt><dd id="idMc"></dd></div>
           </dl>
         </div>
         <div class="id-mrz mono" id="idMrz"></div>
       </div>
+      <div class="panel"><h2>Ma candidature</h2><ol class="track" id="track"></ol><a class="btn sm" href="#candidater" id="trackGo" hidden>Compléter ma candidature</a></div>
       <div class="panel">
-        <h2>Avancement de votre demande</h2>
-        <ol class="track" id="track"></ol>
-      </div>
-      <div class="panel">
-        <h2>Empreinte Minecraft</h2>
+        <h2>Compte Minecraft</h2>
         <p id="mcTxt"></p>
         <form class="inline" id="linkForm"><label class="field"><span>Code de liaison</span><input id="linkCode" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="off" required></label><button class="btn" type="submit">Lier</button></form>
       </div>
@@ -262,33 +352,35 @@
       <div class="panel">
         <h2>Sessions ouvertes</h2>
         <ul class="sess" id="sessList"><li>Chargement…</li></ul>
-        <button class="btn ghost" type="button" id="logout">Se déconnecter</button>
+        <button class="btn line" type="button" id="logout">Se déconnecter</button>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ========== INTRANET (administration) ========== -->
+<!-- ============ INTRANET ============ -->
 <section class="view" id="v-intranet" data-title="Intranet Alterra" hidden>
-  <div class="page-h"><p class="kicker">Accès restreint · Niveau 7</p><h1>Intranet Alterra</h1><p class="sub"><b class="hrp-in-b">HRP</b> Administration du projet : développement, sessions, communiqués, contenu du site. Permission ReLink <code>rebirth.edit</code>.</p></div>
-  <div class="sect" id="admLock" hidden><div class="panel"><h2>Accès refusé</h2><p id="admLockP"></p><button class="btn discord" type="button" data-login="intranet">S'identifier avec Discord</button></div></div>
+  <div class="page-h"><p class="kicker">Accès restreint</p><h1>Intranet</h1><p class="sub">Administration du projet et du site. Permission ReLink <code>rebirth.edit</code>.</p></div>
+  <div class="sect" id="admLock" hidden><div class="panel"><h2>Accès refusé</h2><p id="admLockP"></p><button class="btn discord" type="button" data-login="intranet">Se connecter avec Discord</button></div></div>
   <div class="sect admin" id="admBody" hidden>
     <div class="tabs" role="tablist" id="admTabs">
       <button role="tab" aria-selected="true" data-t="bord" type="button">Tableau de bord</button>
       <button role="tab" aria-selected="false" data-t="chantiers" type="button">Chantiers</button>
       <button role="tab" aria-selected="false" data-t="sessions" type="button">Sessions</button>
       <button role="tab" aria-selected="false" data-t="annonces" type="button">Communiqués</button>
-      <button role="tab" aria-selected="false" data-t="contenu" type="button">Contenu du site</button>
+      <button role="tab" aria-selected="false" data-t="medias" type="button">Médias</button>
+      <button role="tab" aria-selected="false" data-t="equipe" type="button">Équipe</button>
+      <button role="tab" aria-selected="false" data-t="contenu" type="button">Textes</button>
       <button role="tab" aria-selected="false" data-t="outils" type="button">Outils</button>
     </div>
     <div data-p="bord"><div class="kpis" id="kpis"></div><h3>Avancement par chantier</h3><div class="prog" id="prog"></div></div>
     <div data-p="chantiers" hidden>
-      <div class="kb-tools"><button class="btn sm" type="button" id="addTask">Nouvelle tâche</button><div class="chips" id="areaChips"></div><button class="btn sm ghost" type="button" id="importBacklog" hidden>Importer le backlog Rebirth</button></div>
+      <div class="kb-tools"><button class="btn sm" type="button" id="addTask">Nouvelle tâche</button><div class="chips" id="areaChips"></div><button class="btn sm line" type="button" id="importBacklog" hidden>Importer le backlog Rebirth</button></div>
       <div class="kb" id="kb"></div>
       <p class="hint">Glissez une carte d'une colonne à l'autre, ou changez son état dans sa liste.</p>
     </div>
     <div data-p="sessions" hidden>
-      <p class="hint">Chaque session est un saut. Les dates s'affichent sur « La traversée » et servent au compte à rebours si aucun lancement n'est fixé.</p>
+      <p class="hint">Les dates s'affichent sur « Le voyage » et servent au compte à rebours si aucun départ n'est fixé.</p>
       <div class="sedit" id="sedit"></div>
       <button class="btn" type="button" id="saveSess">Enregistrer les sessions</button>
     </div>
@@ -296,23 +388,34 @@
       <form class="form" id="newsForm"><label class="field"><span>Titre du communiqué</span><input id="nTitle" maxlength="90" required></label><label class="field"><span>Texte (en roleplay, signé Alterra)</span><textarea id="nBody" maxlength="2000" rows="4" required></textarea></label><button class="btn" type="submit">Publier</button></form>
       <div class="news" id="newsAdm"></div>
     </div>
+    <div data-p="medias" hidden>
+      <div class="form"><h3>Bandes-annonces (YouTube)</h3><div class="list-ed" data-ed="media.trailers"></div></div>
+      <div class="form"><h3>Lives (Twitch, YouTube…)</h3><div class="list-ed" data-ed="media.lives"></div></div>
+      <div class="form"><h3>Captures (adresse https d'une image)</h3><div class="list-ed" data-ed="media.shots"></div></div>
+    </div>
+    <div data-p="equipe" hidden>
+      <div class="form"><h3>Équipe</h3><div class="list-ed" data-ed="team.staff"></div></div>
+      <div class="form"><h3>Partenaires</h3><div class="list-ed" data-ed="team.partners"></div></div>
+      <div class="form"><h3>Crédits</h3><div class="list-ed" data-ed="team.credits"></div></div>
+    </div>
     <div data-p="contenu" hidden>
       <form class="form" id="textsForm">
         <h3>Informations</h3>
         <div class="two">
-          <label class="field"><span>Demandes d'embarquement</span><select id="tStatut"><option value="bientot">Bientôt ouvertes</option><option value="ouvertes">Ouvertes</option><option value="fermees">Fermées</option><option value="complet">Complet</option></select></label>
-          <label class="field"><span>Lancement (compte à rebours)</span><input type="datetime-local" id="tDepart"></label>
-          <label class="field"><span>Horaires des sessions (HRP)</span><input id="tHoraires" maxlength="120" placeholder="Samedis, 20 h 30 à 0 h"></label>
+          <label class="field"><span>Candidatures</span><select id="tStatut"><option value="bientot">Bientôt ouvertes</option><option value="ouvertes">Ouvertes</option><option value="fermees">Fermées</option><option value="complet">Complet</option></select></label>
+          <label class="field"><span>Départ (compte à rebours)</span><input type="datetime-local" id="tDepart"></label>
+          <label class="field"><span>Horaires des sessions</span><input id="tHoraires" maxlength="120" placeholder="Samedis, 20 h 30 à 0 h"></label>
           <label class="field"><span>Lien Discord</span><input id="tDiscord" maxlength="200" placeholder="https://discord.gg/…"></label>
           <label class="field"><span>Lien du modpack</span><input id="tModpack" maxlength="200" placeholder="https://modrinth.com/…"></label>
-          <label class="field"><span>Serveur (HRP)</span><input id="tServeur" maxlength="120" placeholder="Communiqué aux joueurs retenus"></label>
-          <label class="field"><span>Intrusion de Minuit</span><select id="tMinuit"><option value="on">Activée</option><option value="off">Désactivée</option></select></label>
-          <label class="field"><span>Message de Minuit</span><input id="tMinuitMsg" maxlength="200"></label>
+          <label class="field"><span>Serveur</span><input id="tServeur" maxlength="120" placeholder="Communiqué aux joueurs retenus"></label>
+          <label class="field"><span>Message de Minuit</span><select id="tMinuit"><option value="on">Activé</option><option value="off">Désactivé</option></select></label>
+          <label class="field"><span>Texte de Minuit</span><input id="tMinuitMsg" maxlength="240"></label>
         </div>
+        <label class="field"><span>Texte « Qui sommes-nous ? »</span><textarea id="tApropos" rows="3" maxlength="1200"></textarea></label>
         <button class="btn" type="submit">Enregistrer</button>
       </form>
-      <div class="form"><h3>Conditions de passage (règlement)</h3><div id="rulesEd" class="list-ed"></div><div class="row"><button class="btn sm ghost" type="button" id="addRule">Ajouter un article</button><button class="btn sm" type="button" id="saveRules">Enregistrer</button></div></div>
-      <div class="form"><h3>Service passagers (FAQ)</h3><div id="faqEd" class="list-ed"></div><div class="row"><button class="btn sm ghost" type="button" id="addFaq">Ajouter une question</button><button class="btn sm" type="button" id="saveFaq">Enregistrer</button></div></div>
+      <div class="form"><h3>Règlement (articles)</h3><div id="rulesEd" class="list-ed"></div><div class="row"><button class="btn sm line" type="button" id="addRule">Ajouter un article</button><button class="btn sm" type="button" id="saveRules">Enregistrer</button></div></div>
+      <div class="form"><h3>Questions fréquentes</h3><div id="faqEd" class="list-ed"></div><div class="row"><button class="btn sm line" type="button" id="addFaq">Ajouter une question</button><button class="btn sm" type="button" id="saveFaq">Enregistrer</button></div></div>
       <p class="hint">Tout le contenu du site est public : aucun secret de l'histoire ici.</p>
     </div>
     <div data-p="outils" hidden>
@@ -329,7 +432,7 @@
   </div>
 </section>
 
-<!-- ========== MENTIONS ========== -->
+<!-- ============ MENTIONS ============ -->
 <section class="view" id="v-mentions" data-title="Mentions légales" hidden>
   <div class="page-h"><p class="kicker">HRP</p><h1>Mentions légales et confidentialité</h1></div>
   <div class="sect narrow prose">
@@ -337,7 +440,7 @@
     <p>Rebirth Project, un projet WECRAFT. Responsable de la publication : <mark>à compléter</mark>. Contact : <mark>à compléter</mark>. Hébergement : GitHub Pages (GitHub, Inc.).</p>
     <h2>Données personnelles</h2>
     <p>La connexion passe par Discord et le service ReLink. Sont enregistrés : votre identifiant et pseudo Discord, votre avatar, votre adresse e-mail si Discord la fournit, votre pseudo Minecraft si vous le liez, et les réponses de votre candidature. Ces données servent uniquement à organiser l'événement. Pour les consulter ou les faire supprimer, contactez l'organisation sur Discord.</p>
-    <p>Le site garde votre jeton de connexion et vos préférences dans votre navigateur. Il n'utilise aucun traceur publicitaire.</p>
+    <p>Le site garde votre jeton de connexion, votre brouillon de candidature et vos préférences dans votre navigateur. Il n'utilise aucun traceur publicitaire.</p>
     <h2>Fiction</h2>
     <p>Alterra, le programme Meridian et tout l'univers présenté ici sont fictifs. Minecraft est une marque de Mojang AB ; cet événement n'est ni approuvé ni affilié à Mojang ou Microsoft.</p>
   </div>
@@ -345,41 +448,39 @@
 </main>
 
 <footer class="foot">
-  <div class="foot-l"><svg><use href="#alterra"/></svg><span><b>Alterra Corporation</b>Lyon · Programme Meridian · © 2851</span></div>
-  <p class="foot-hrp"><b>HRP</b> Rebirth Project, un projet WECRAFT. Événement non officiel, non affilié à Mojang. <a href="#mentions">Mentions légales</a></p>
+  <div class="foot-in">
+    <div class="foot-brand"><svg><use href="#alterra"/></svg><div><b>Alterra</b><span>Programme Meridian III · © 2851</span><p>Ad novas terras.</p></div></div>
+    <nav aria-label="Pied de page">
+      <div><b>Le programme</b><a href="#meridian">Le vaisseau</a><a href="#voyage">Le voyage</a><a href="#carte" data-gohome>Carte d'embarquement</a></div>
+      <div><b>Participer</b><a href="#reglement">Règlement</a><a href="#candidater">Candidater</a><a href="#compte">Mon espace</a></div>
+      <div><b>Aide</b><a href="#infos">Infos pratiques</a><a href="#questions">Questions</a><button type="button" data-open-chat>Service passagers</button></div>
+      <div><b>Rebirth Project</b><a href="#medias">Médias</a><a href="#apropos">À propos</a><a href="#mentions">Mentions légales</a><a href="#intranet" id="navAdm" hidden>Intranet</a></div>
+    </nav>
+  </div>
+  <p class="foot-hrp"><b>HRP</b> Rebirth Project, événement roleplay Minecraft gratuit, un projet WECRAFT. Non affilié à Mojang.</p>
 </footer>
 
-<!-- ========== Navigation : la trajectoire ========== -->
-<nav class="route" id="route" aria-label="Navigation du portail">
-  <div class="route-in" id="routeIn">
-    <svg class="route-path" id="routeSvg" aria-hidden="true"><path id="routePath"/></svg>
-    <svg class="route-ship" id="routeShip" aria-hidden="true"><use href="#glyph"/></svg>
-    <div class="stations" id="stations"></div>
-  </div>
-</nav>
+<!-- barre mobile toujours visible -->
+<div class="mbar" id="mbar"><a class="btn line" href="#reglement">Règlement</a><a class="btn" href="#candidater" data-cta>Candidater</a></div>
 
-<!-- ========== Panneau HRP ========== -->
-<aside class="hrp" id="hrp" hidden aria-label="Informations hors roleplay">
-  <div class="hrp-in-box">
-    <header><b>HRP</b><h2>Infos joueurs</h2><button class="x" type="button" id="hrpClose" aria-label="Fermer">×</button></header>
-    <p>Ce site est celui de <b>Rebirth Project</b>, un événement civilisation sur Minecraft. Tout ce qui est présenté au nom d'Alterra fait partie du jeu.</p>
-    <dl class="facts" id="hrpFacts"></dl>
-    <h3>Participer</h3>
-    <ol class="hrp-steps"><li>Lire les <a href="#conditions">conditions de passage</a> (le règlement).</li><li>Se connecter avec Discord et remplir la <a href="#embarquement">demande d'embarquement</a>.</li><li>Attendre la réponse de l'organisation sur Discord.</li><li>Lier son compte Minecraft depuis le <a href="#dossier">dossier passager</a> et installer le modpack.</li></ol>
-    <div class="row"><a class="btn sm ghost" id="hrpDiscord" hidden>Discord de l'événement</a><button class="btn sm ghost" type="button" id="replayGate">Revoir l'écran d'accès</button></div>
-    <p class="hint"><a href="#mentions">Mentions légales et données personnelles</a></p>
+<!-- ============ Service passagers (bulle) ============ -->
+<div class="sp" id="sp">
+  <div class="sp-panel" id="spPanel" hidden role="dialog" aria-labelledby="spTitle">
+    <header class="sp-h">
+      <span class="sp-av" id="spAv"><svg><use href="#alterra"/></svg></span>
+      <div><b id="spTitle">Iris · Service passagers</b><span id="spState"><i class="led"></i> En ligne · répond en quelques secondes</span></div>
+      <button class="sp-x" type="button" id="spClose" aria-label="Fermer"><svg><use href="#i-x"/></svg></button>
+    </header>
+    <div class="sp-log" id="spLog" aria-live="polite"></div>
+    <div class="sp-q" id="spQ" aria-label="Questions"></div>
+    <form class="sp-in" id="spForm"><input id="spInput" maxlength="200" placeholder="Écrivez votre question…" autocomplete="off" aria-label="Votre question"><button type="submit" aria-label="Envoyer"><svg><use href="#i-arrow"/></svg></button></form>
+    <a class="sp-human" id="spHuman" hidden rel="noopener">Parler à un humain sur Discord</a>
   </div>
-</aside>
-
-<!-- ========== Minuit ========== -->
-<div class="intrusion" id="intrusion" hidden role="alertdialog" aria-modal="true" aria-labelledby="intrT">
-  <div class="intr-box">
-    <p class="intr-h mono" id="intrT">// connexion non autorisée</p>
-    <pre class="intr-msg mono" id="intrMsg"></pre>
-    <button class="intr-x mono" type="button" id="intrX">[ fermer ]</button>
-  </div>
+  <div class="sp-hint" id="spHint" hidden><button type="button" class="sp-hint-x" id="spHintX" aria-label="Fermer">×</button><span>Une question sur l'embarquement ? Je suis là.</span></div>
+  <button class="sp-btn" type="button" id="spBtn" aria-expanded="false" aria-controls="spPanel"><svg><use href="#i-chat"/></svg><span>Service passagers</span><i class="sp-badge" id="spBadge" hidden>1</i></button>
 </div>
 
+<div class="lightbox" id="lightbox" hidden><img alt=""><button type="button" aria-label="Fermer"><svg><use href="#i-x"/></svg></button></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script type="module" src="app.js"></script>
 </body>
