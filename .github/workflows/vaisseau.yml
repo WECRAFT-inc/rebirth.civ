@@ -25,4 +25,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add assets/meridian.ship assets/meridian-hd.ship
-          git diff --cached --quiet || (git commit -m "Vaisseau 3D : conversion du schematic" && git push)
+          git diff --cached --quiet || (git commit -m "Vaisseau 3D : conversion du schematic" && git pull --rebase && git push)

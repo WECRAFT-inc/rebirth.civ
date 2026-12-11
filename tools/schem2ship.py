@@ -200,7 +200,7 @@ def write(path, dims, pal, quads, pas):
     q = np.array(quads, dtype="<u2").reshape(-1, 7)
     head = b"RBSH" + struct.pack("<6H", 1, pas, *dims, len(pal))
     body = bytes(v for c in pal for v in c) + struct.pack("<I", len(q)) + q.tobytes()
-    open(path, "wb").write(gzip.compress(head + body, 9))
+    open(path, "wb").write(gzip.compress(head + body, 9, mtime=0))
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
