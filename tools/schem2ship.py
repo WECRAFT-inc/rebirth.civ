@@ -69,8 +69,21 @@ MAT = [(r"glass", (168, 204, 214)), (r"sea_lantern|glowstone|lamp|light$|froglig
        (r"end_stone", (220, 222, 158)), (r"netherrack|nether_brick", (110, 46, 44)), (r"sculk", (12, 40, 50)), (r"hull|coque", (150, 156, 162))]
 AIR = re.compile(r"^(air|cave_air|void_air|structure_void|barrier|light)$")
 
+# couleurs moyennes réelles des textures, pour les blocs de la coque
+EXACT = {"polished_andesite": (132, 134, 133), "andesite": (136, 136, 136), "deepslate_tiles": (54, 54, 56), "polished_deepslate": (72, 72, 73),
+         "deepslate_bricks": (70, 70, 71), "smooth_basalt": (72, 72, 78), "polished_tuff": (98, 104, 99), "tuff": (108, 109, 102),
+         "light_gray_concrete": (125, 125, 115), "light_gray_concrete_powder": (154, 154, 148), "white_concrete": (207, 213, 214),
+         "white_concrete_powder": (225, 227, 227), "gray_concrete": (54, 57, 61), "gray_concrete_powder": (76, 81, 84),
+         "smooth_stone": (159, 159, 159), "polished_diorite": (193, 193, 195), "calcite": (223, 224, 220), "smooth_quartz": (235, 229, 222),
+         "quartz_block": (235, 229, 222), "industrial_iron_block": (108, 112, 114), "black_concrete": (8, 10, 15),
+         "orange_terracotta": (161, 83, 37), "red_terracotta": (143, 61, 46), "lime_terracotta": (103, 117, 52), "cyan_terracotta": (86, 91, 91),
+         "light_blue_stained_glass": (102, 153, 216), "framed_glass": (150, 180, 190), "sea_lantern": (172, 199, 190),
+         "red_concrete": (142, 32, 32), "orange_concrete": (224, 97, 0), "light_blue_concrete": (35, 137, 198), "green_concrete": (73, 91, 36),
+         "hazard_blockz_0": (205, 160, 40)}
+
 def color_of(name):
     b = re.sub(r"\[.*$", "", name).split(":")[-1]
+    if b in EXACT: return EXACT[b]
     c = None
     for k, v in CW.items():
         if b.startswith(k + "_") or ("_" + k + "_") in b or b == k: c = v; break
@@ -132,7 +145,7 @@ def build(ids, names, pas):
         if not n or AIR.match(b): continue
         solid_pal[i] = True
         c = color_of(n)
-        c = tuple(int(round(v / 6) * 6) if v < 252 else 255 for v in c)   # regroupe les teintes très proches
+        c = tuple(int(round(v / 3) * 3) if v < 254 else 255 for v in c)   # regroupe les teintes très proches
         if c not in cmap: cmap[c] = len(cmap); pal_col.append(c)
         pal_ci[i] = cmap[c]
     solid = solid_pal[ids]
@@ -149,12 +162,18 @@ def build(ids, names, pas):
         C = np.zeros((Y, Z, X), np.int32); C[:ci.shape[0], :ci.shape[1], :ci.shape[2]] = ci
         S = S.reshape(Y // pas, pas, Z // pas, pas, X // pas, pas)
         C = C.reshape(Y // pas, pas, Z // pas, pas, X // pas, pas)
-        sol = np.zeros((Y // pas, Z // pas, X // pas), bool); col = np.zeros(sol.shape, np.int32)
-        for a in range(pas):
-            for b in range(pas):
-                for c in range(pas):
-                    s_ = S[:, a, :, b, :, c]; take = s_ & ~sol
-                    col[take] = C[:, a, :, b, :, c][take]; sol |= s_
+        # une case est pleine si un de ses blocs l'est ; sa couleur est la teinte la plus fréquente parmi ses blocs
+        sub = np.where(S, C, -1).transpose(0, 2, 4, 1, 3, 5).reshape(Y // pas, Z // pas, X // pas, pas ** 3)
+        sol = (sub >= 0).any(-1)
+        srt = np.sort(sub, axis=-1)
+        best = srt[..., -1].copy(); bestn = np.zeros(sol.shape, np.int16)
+        run = np.ones(sol.shape, np.int16)
+        for k in range(1, pas ** 3):
+            same = (srt[..., k] == srt[..., k - 1]) & (srt[..., k] >= 0)
+            run = np.where(same, run + 1, 1).astype(np.int16)
+            better = (srt[..., k] >= 0) & (run > bestn)
+            best = np.where(better, srt[..., k], best); bestn = np.where(better, run, bestn)
+        col = np.maximum(best, 0).astype(np.int32)
         solid, ci = sol, col
     # repère du site : x = longueur, y = hauteur, z = largeur
     vox = np.transpose(solid, (2, 0, 1))      # [x][y][z]
