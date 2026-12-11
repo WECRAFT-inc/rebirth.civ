@@ -35,9 +35,14 @@
       "description": "Questions fréquentes"
     },
     {
+      "key": "aide",
+      "label": "Aide",
+      "description": "Contacter le staff (un message par 24 h)"
+    },
+    {
       "key": "apropos",
       "label": "À propos",
-      "description": "Équipe, partenaires, crédits"
+      "description": "Équipe, partenaires (demande de partenariat, 1 par compte Discord), crédits"
     },
     {
       "key": "reglement",
@@ -60,7 +65,17 @@
   "forms": [
     {
       "type": "rebirth",
-      "label": "Demande d'embarquement Rebirth",
+      "label": "Candidature Rebirth",
+      "one_per_account": true
+    },
+    {
+      "type": "rebirth-aide",
+      "label": "Aide (message au staff)",
+      "one_per_account": false
+    },
+    {
+      "type": "rebirth-partenaire",
+      "label": "Demande de partenariat",
       "one_per_account": true
     }
   ],

@@ -261,7 +261,18 @@
 <section class="view" id="v-questions" data-title="Questions" hidden>
   <div class="page-h"><p class="kicker">Service passagers</p><h1>Questions fréquentes</h1><p class="sub">Les réponses officielles de l'organisation. Une autre question ? Le service passagers répond en bas à droite de l'écran.</p></div>
   <div class="sect narrow"><div class="faq" id="faq"></div>
-    <div class="row mt"><button class="btn" type="button" data-open-chat>Poser une question</button><a class="btn line" id="faqDiscord" hidden rel="noopener">Demander sur Discord</a></div>
+    <div class="row mt"><button class="btn" type="button" data-open-chat>Poser une question</button><a class="btn line" href="#aide">Écrire au staff</a></div>
+  </div>
+</section>
+
+<!-- ============ AIDE ============ -->
+<section class="view" id="v-aide" data-title="Aide" hidden>
+  <div class="page-h"><p class="kicker">Assistance passagers</p><h1>Aide</h1><p class="sub">Un problème, une question restée sans réponse, un signalement ? Écrivez directement à l'organisation : elle vous répond sur Discord.</p></div>
+  <div class="sect narrow">
+    <p class="hint" style="margin-bottom:20px">Avant d'écrire, jetez un œil aux <a href="#questions">questions fréquentes</a> ou demandez à Iris, en bas à droite.</p>
+    <div class="panel" id="aideWait" hidden><h2>Message déjà envoyé</h2><p>L'organisation a bien reçu votre message et vous répondra sur Discord. Vous pourrez en envoyer un nouveau dans <b id="aideT"></b>.</p><p class="hint">Un message par tranche de 24 h. Pour une urgence pendant une session, contactez directement un membre du staff sur Discord.</p></div>
+    <div class="form" id="f-aide"></div>
+    <p class="hint">Pas besoin de compte : indiquez simplement votre pseudo Discord pour qu'on puisse vous répondre.</p>
   </div>
 </section>
 
@@ -270,7 +281,14 @@
   <div class="page-h"><p class="kicker">HRP · Qui sommes-nous ?</p><h1>À propos de Rebirth Project</h1><p class="sub" id="aboutTx">Rebirth Project est un événement civilisation roleplay sur Minecraft, imaginé par l'équipe WECRAFT : un vaisseau construit bloc par bloc, un mod écrit sur mesure et une histoire que les joueurs écrivent avec nous. L'événement est entièrement gratuit.</p></div>
   <div class="sect" id="aStaff"><h2 class="h-sm">L'équipe</h2><div class="people" id="staff"></div></div>
   <div class="paper"><div class="sect" id="aPartners"><h2 class="h-sm">Partenaires</h2><div class="partners" id="partners"></div>
-    <div class="panel lite"><b>Créateur, studio ou communauté ?</b><p>Vous voulez couvrir l'événement ou y participer avec votre communauté ? Écrivez-nous sur Discord.</p><a class="btn sm line" id="partDiscord" hidden rel="noopener">Nous contacter</a></div>
+    <div class="partner-box" id="partnerBox">
+      <h3 class="h-sm" id="devenir">Devenir partenaire</h3>
+      <p class="sub" style="margin:0 0 22px">Créateur, studio ou communauté ? Vous voulez couvrir le voyage ou y embarquer avec les vôtres ? Présentez-vous, nous vous répondrons sur Discord.</p>
+      <div class="panel lite" data-s="out"><p>La demande de partenariat est liée à votre compte Discord : une seule par compte.</p><button class="btn" type="button" data-login="apropos">Se connecter avec Discord</button></div>
+      <div class="panel lite" data-s="lock" hidden><b>Demande envoyée</b><p>Votre demande a été transmise à l'organisation. Elle vous répondra sur Discord.</p></div>
+      <div data-s="form" hidden><div class="form lite" id="f-partner"></div></div>
+      <a class="btn sm line" id="partDiscord" hidden rel="noopener">Ou écrivez-nous sur Discord</a>
+    </div>
   </div></div>
   <div class="sect" id="aCredits"><h2 class="h-sm">Crédits</h2><dl class="credits" id="credits"></dl></div>
 </section>
@@ -453,8 +471,8 @@
     <nav aria-label="Pied de page">
       <div><b>Le programme</b><a href="#meridian">Le vaisseau</a><a href="#voyage">Le voyage</a><a href="#carte" data-gohome>Carte d'embarquement</a></div>
       <div><b>Participer</b><a href="#reglement">Règlement</a><a href="#candidater">Candidater</a><a href="#compte">Mon espace</a></div>
-      <div><b>Aide</b><a href="#infos">Infos pratiques</a><a href="#questions">Questions</a><button type="button" data-open-chat>Service passagers</button></div>
-      <div><b>Rebirth Project</b><a href="#medias">Médias</a><a href="#apropos">À propos</a><a href="#mentions">Mentions légales</a><a href="#intranet" id="navAdm" hidden>Intranet</a></div>
+      <div><b>Aide</b><a href="#infos">Infos pratiques</a><a href="#questions">Questions</a><a href="#aide">Contacter le staff</a><button type="button" data-open-chat>Service passagers</button></div>
+      <div><b>Rebirth Project</b><a href="#medias">Médias</a><a href="#apropos">À propos</a><a href="#devenir">Devenir partenaire</a><a href="#mentions">Mentions légales</a><a href="#intranet" id="navAdm" hidden>Intranet</a></div>
     </nav>
   </div>
   <p class="foot-hrp"><b>HRP</b> Rebirth Project, événement roleplay Minecraft gratuit, un projet WECRAFT. Non affilié à Mojang.</p>
@@ -474,7 +492,7 @@
     <div class="sp-log" id="spLog" aria-live="polite"></div>
     <div class="sp-q" id="spQ" aria-label="Questions"></div>
     <form class="sp-in" id="spForm"><input id="spInput" maxlength="200" placeholder="Écrivez votre question…" autocomplete="off" aria-label="Votre question"><button type="submit" aria-label="Envoyer"><svg><use href="#i-arrow"/></svg></button></form>
-    <a class="sp-human" id="spHuman" hidden rel="noopener">Parler à un humain sur Discord</a>
+    <a class="sp-human" href="#aide" id="spHuman">Écrire à l'organisation</a>
   </div>
   <div class="sp-hint" id="spHint" hidden><button type="button" class="sp-hint-x" id="spHintX" aria-label="Fermer">×</button><span>Une question sur l'embarquement ? Je suis là.</span></div>
   <button class="sp-btn" type="button" id="spBtn" aria-expanded="false" aria-controls="spPanel"><svg><use href="#i-chat"/></svg><span>Service passagers</span><i class="sp-badge" id="spBadge" hidden>1</i></button>

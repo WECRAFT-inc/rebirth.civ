@@ -4,6 +4,7 @@ const CONFIG = {
   api: "https://relink-auth.refugeemeraudien-direction.workers.dev",
   discordClientId: "1333801116692910172",
   formType: "rebirth",
+  forms: { aide: "rebirth-aide", partner: "rebirth-partenaire" },   // types de formulaire ReLink (un webhook Discord chacun)
   scope: "rebirth",
   editPerm: "rebirth.edit",
   liveHosts: /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/,   // ailleurs, le site passe en mode aperçu
@@ -90,21 +91,23 @@ async function api(path, o = {}) {
   return d;
 }
 function previewApi(path, o) {
-  const P = store.get("rb_apercu", { content: {}, submitted: false, mc: null }), save = () => store.set("rb_apercu", P), m = o.method || "GET";
+  const P = store.get("rb_apercu", { content: {}, sent: {}, mc: null }), save = () => store.set("rb_apercu", P), m = o.method || "GET";
   if (path === "/me") return Promise.resolve({ id: "apercu", pseudo: "Passager d'essai", avatar_url: "", minecraft_username: P.mc });
   if (path.startsWith("/me/permissions")) return Promise.resolve({ permissions: [CONFIG.editPerm] });
   if (path === "/me/sessions") return Promise.resolve({ current_session_id: "a", sessions: [{ id: "a", created_at: new Date().toISOString(), user_agent: navigator.userAgent }] });
   if (path === "/site/content") return Promise.resolve({ data: P.content });
   if (path.startsWith("/admin/site/content/")) { P.content[path.split("/").pop()] = o.body; save(); return Promise.resolve({ ok: true }); }
-  if (path.startsWith("/submission/")) return Promise.resolve(m === "POST" ? { ok: true } : { submitted: P.submitted });
-  if (path.startsWith("/forms/")) { P.submitted = true; save(); return Promise.resolve({ ok: true }); }
+  const type = path.split("/").pop(); P.sent = P.sent || {};
+  if (path.startsWith("/submission/")) return Promise.resolve(m === "POST" ? { ok: true } : { submitted: !!P.sent[type] });
+  if (path.startsWith("/forms/")) { if (type !== CONFIG.forms.aide) P.sent[type] = true; save(); return Promise.resolve({ ok: true }); }
   if (path === "/link/confirm") { P.mc = "Joueur_" + o.body.code.slice(0, 3); save(); return Promise.resolve({ minecraft_username: P.mc }); }
   return Promise.resolve({});
 }
 
 /* ================================================================ identification */
 let ME = null, ADMIN = false, SUB = null, SESS = null;
-const REDIRECT = () => location.origin + location.pathname;
+// Discord renvoie sur /callback/ (adresse déclarée dans l'application Discord), qui renvoie au site
+const REDIRECT = () => location.origin + location.pathname.replace(/[^/]*$/, "").replace(/callback\/$/, "") + "callback/";
 function login(ret) {
   if (PREVIEW) { store.set(TK, "apercu"); refreshMe(); return; }
   const s = crypto.randomUUID(); ss.set("rb_state", s); ss.set("rb_ret", ret || "compte");
@@ -154,8 +157,8 @@ function applyContent(d) {
 const discordUrl = () => safeUrl(CT.texts.discord);
 
 /* ================================================================ navigation */
-const VIEWS = ["accueil", "meridian", "voyage", "infos", "medias", "questions", "apropos", "reglement", "candidater", "compte", "intranet", "mentions"];
-const ALIAS = { programme: "accueil", embarquement: "candidater", conditions: "reglement", dossier: "compte", traversee: "voyage", service: "questions" };
+const VIEWS = ["accueil", "meridian", "voyage", "infos", "medias", "questions", "aide", "apropos", "reglement", "candidater", "compte", "intranet", "mentions"];
+const ALIAS = { programme: "accueil", embarquement: "candidater", conditions: "reglement", dossier: "compte", traversee: "voyage", service: "questions", assistance: "aide", partenaires: "apropos" };
 let current = null;
 function route() {
   let h = decodeURIComponent(location.hash.slice(1)) || "accueil"; h = ALIAS[h] || h;
@@ -187,6 +190,8 @@ function enter(v) {
   if (v === "compte") renderCompte();
   if (v === "intranet") renderAdmin();
   if (v === "reglement") renderSign();
+  if (v === "aide") renderAide();
+  if (v === "apropos") renderPartner();
 }
 
 /* ================================================================ annonce, départ, compte à rebours */
@@ -394,7 +399,7 @@ function renderInfos() {
     ["Discord", dc ? `<a href="${esc(dc)}" rel="noopener">Rejoindre</a>` : m("Lien à venir")],
   ];
   $("#facts").innerHTML = F.map(([k, v, hl]) => `<dl class="fact${hl ? " hl" : ""}"><dt>${k}</dt><dd>${v}</dd></dl>`).join("");
-  for (const id of ["#infoDiscord", "#faqDiscord", "#partDiscord", "#doneDiscord", "#spHuman"]) { const a = $(id); a.hidden = !dc; if (dc) a.href = dc; }
+  for (const id of ["#infoDiscord", "#partDiscord", "#doneDiscord"]) { const a = $(id); a.hidden = !dc; if (dc) a.href = dc; }
 }
 
 /* ================================================================ médias */
@@ -573,7 +578,7 @@ $("#linkForm").addEventListener("submit", async e => {
 });
 $("#logout").addEventListener("click", async () => {
   try { if (SESS && SESS.current_session_id && !PREVIEW) await api("/me/sessions/" + encodeURIComponent(SESS.current_session_id), { method: "DELETE" }); } catch {}
-  store.set(TK, null); ME = null; ADMIN = false; SUB = null; renderAuth(); renderVoyage(); toast("Vous êtes déconnecté."); location.hash = "accueil";
+  store.set(TK, null); ME = null; ADMIN = false; SUB = null; partnerSent = null; renderAuth(); renderVoyage(); toast("Vous êtes déconnecté."); location.hash = "accueil";
 });
 
 /* ================================================================ service passagers (bulle) et Minuit */
@@ -614,7 +619,7 @@ $("#spForm").addEventListener("submit", e => {
   const W = words(q); let best = null, score = 0;
   CT.faq.forEach(f => { const Q = words(f.q), A = words(f.a); let s = 0; for (const w of W) { const k = w.slice(0, 5); if (Q.some(x => x.startsWith(k))) s += 2; else if (A.some(x => x.startsWith(k))) s += 1; } if (s > score) { score = s; best = f; } });
   if (best && score >= 2) ask(q, best.a);
-  else ask(q, discordUrl() ? "Je n'ai pas de réponse toute prête à cette question. Un membre de l'organisation vous répondra sur Discord : le lien est juste en dessous." : "Je n'ai pas de réponse toute prête à cette question. Posez-la à l'organisation sur le Discord de l'événement.");
+  else ask(q, "Je n'ai pas de réponse toute prête à cette question. Vous pouvez écrire directement à l'organisation depuis la page « Aide » : elle vous répondra sur Discord.");
 });
 // la bulle se manifeste une fois par visite, comme sur un vrai site marchand
 setTimeout(() => { if ($("#spPanel").hidden && !ss.get("rb_sp_hint") && current !== "candidater") { $("#spHint").hidden = false; $("#spBadge").hidden = false; } }, 25000);
@@ -638,6 +643,85 @@ function armMinuit() {
     await iris("Excusez-moi, nous avons eu une perturbation sur la ligne. Puis-je vous aider ?");
   }, 70000);
 }
+
+
+/* ================================================================ formulaires : aide et partenariat */
+const FORMS = {
+  aide: { btn: "Envoyer au staff", f: [
+    { k: "Pseudo Minecraft", max: 16, half: 1, pre: "mc" }, { k: "Pseudo Discord", req: 1, max: 40, half: 1, pre: "dc" },
+    { k: "Sujet", req: 1, type: "sel", o: ["Question sur la candidature", "Problème de connexion ou de site", "Bug ou problème en jeu", "Signalement d'un joueur", "Question sur le règlement", "Autre"] },
+    { k: "Votre message", req: 1, type: "ta", max: 900, ph: "Expliquez le problème : ce qui s'est passé, quand, avec qui…" }] },
+  partner: { btn: "Envoyer ma demande de partenariat", f: [
+    { k: "Nom ou pseudo", req: 1, max: 60, half: 1 }, { k: "Pseudo Discord", req: 1, max: 40, half: 1, pre: "dc" },
+    { k: "Type de profil", req: 1, type: "sel", half: 1, o: ["Créateur de contenu", "Studio ou équipe", "Communauté ou serveur", "Marque ou sponsor", "Autre"] },
+    { k: "Plateforme principale", max: 60, half: 1, ph: "Twitch, YouTube, TikTok…" },
+    { k: "Lien (chaîne, serveur, site)", req: 1, max: 200, ph: "https://…" },
+    { k: "Ce que vous proposez", req: 1, type: "ta", max: 800, ph: "Votre projet, votre audience, ce que vous aimeriez faire avec Rebirth Project…" },
+    { k: "J'accepte que ces informations soient transmises à l'organisation", req: 1, type: "chk" }] },
+};
+function formFieldHTML(f) {
+  const a = `data-k="${esc(f.k)}"${f.pre ? ` data-pre="${f.pre}"` : ""}`;
+  if (f.type === "chk") return `<label class="check" ${a}><input type="checkbox"><span>${esc(f.k)}${f.req ? " *" : ""}</span></label>`;
+  let c;
+  if (f.type === "sel") c = `<select><option value="">Choisir</option>${f.o.map(o => `<option>${esc(o)}</option>`).join("")}</select>`;
+  else if (f.type === "ta") c = `<textarea rows="5" maxlength="${f.max}"${f.ph ? ` placeholder="${esc(f.ph)}"` : ""}></textarea>`;
+  else c = `<input maxlength="${f.max || 100}"${f.ph ? ` placeholder="${esc(f.ph)}"` : ""}>`;
+  return `<label class="field${f.req ? " req" : ""}" ${a}><span>${esc(f.k)}</span>${c}</label>`;
+}
+function buildForm(t) {
+  const F = FORMS[t]; let out = "", buf = [];
+  for (const f of F.f) { const h = formFieldHTML(f); if (f.half) { buf.push(h); if (buf.length === 2) { out += `<div class="two">${buf.join("")}</div>`; buf = []; } } else { out += buf.join("") + h; buf = []; } }
+  $("#f-" + t).innerHTML = out + buf.join("") + `<p class="wiz-err" role="status" style="padding:0"></p><button class="btn" type="button" data-send="${t}">${F.btn}</button>`;
+}
+function prefillForm(t) {
+  if (!ME) return;
+  $$(`#f-${t} [data-pre]`).forEach(w => { const i = $("input", w); if (i && !i.value) i.value = (w.dataset.pre === "mc" ? ME.minecraft_username : ME.pseudo) || ""; });
+}
+const AIDE_KEY = "rb_aide_last", DAY = 864e5;
+let aideTimer = null;
+function renderAide() {
+  const last = store.get(AIDE_KEY, 0), left = last ? Math.max(0, last + DAY - Date.now()) : 0;
+  $("#aideWait").hidden = !left; $("#f-aide").hidden = !!left;
+  clearInterval(aideTimer);
+  if (left) {
+    const tick = () => { const l = Math.max(0, last + DAY - Date.now()), s = Math.floor(l / 1e3); $("#aideT").textContent = `${Math.floor(s / 3600)} h ${String(Math.floor(s % 3600 / 60)).padStart(2, "0")} min`; if (!l) { clearInterval(aideTimer); renderAide(); } };
+    tick(); aideTimer = setInterval(tick, 30000);
+  } else prefillForm("aide");
+}
+let partnerSent = null;
+async function renderPartner() {
+  const q = s => $(`#partnerBox [data-s="${s}"]`);
+  ["out", "lock", "form"].forEach(s => q(s).hidden = true);
+  if (!ME) { q("out").hidden = false; return; }
+  if (partnerSent === null) { try { partnerSent = !!(await api("/submission/" + CONFIG.forms.partner, { keep: true })).submitted; } catch { partnerSent = false; } }
+  q("lock").hidden = !partnerSent; q("form").hidden = partnerSent; if (!partnerSent) prefillForm("partner");
+}
+const reserved = {};
+async function sendForm(t) {
+  const box = $("#f-" + t), st = $(".wiz-err", box), btn = $("[data-send]", box), body = {}, type = CONFIG.forms[t];
+  if (ME) body["Compte ReLink"] = (ME.pseudo || "") + (ME.discord_id ? " (" + ME.discord_id + ")" : "");
+  for (const w of $$("[data-k]", box)) {
+    const cb = $("input[type=checkbox]", w), v = cb ? (cb.checked ? "Oui" : "") : (($("input,select,textarea", w) || {}).value || "").trim();
+    const f = FORMS[t].f.find(x => x.k === w.dataset.k);
+    if (f && f.req && !v) { st.textContent = "Il manque : " + f.k; ($("input,select,textarea", w) || w).focus(); return; }
+    if (v) body[w.dataset.k] = v;
+  }
+  btn.disabled = true; st.textContent = "Envoi en cours…";
+  try {
+    if (t === "partner" && !reserved[t]) { await api("/submission/" + type, { method: "POST", body: {} }).catch(x => { if (x.status !== 409) throw x; }); reserved[t] = 1; }
+    await api("/forms/" + type, { method: "POST", body });
+    st.textContent = ""; btn.disabled = false; delete reserved[t];
+    if (t === "aide") { $$("#f-aide textarea, #f-aide select").forEach(e => e.value = ""); store.set(AIDE_KEY, Date.now()); renderAide(); toast("Message envoyé. L'organisation vous répondra sur Discord."); }
+    else { partnerSent = true; renderPartner(); toast("Demande envoyée. Merci, nous revenons vers vous sur Discord."); }
+  } catch (x) {
+    btn.disabled = false;
+    if (t === "aide" && x.status === 429) { store.set(AIDE_KEY, Date.now()); renderAide(); return; }
+    if (x.status === 409 && t === "partner") { partnerSent = true; renderPartner(); return; }
+    st.textContent = /webhook/i.test(x.message) ? "Ce formulaire n'est pas encore branché côté serveur. Prévenez l'organisation sur Discord." : x.message;
+  }
+}
+document.addEventListener("click", e => { const s = e.target.closest("[data-send]"); if (s) sendForm(s.dataset.send); });
+buildForm("aide"); buildForm("partner");
 
 /* ================================================================ intranet */
 const AREAS = ["Mod", "Build", "Lore", "Site et console", "Event"];

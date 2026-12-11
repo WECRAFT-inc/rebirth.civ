@@ -348,6 +348,12 @@ ul.check li::before{content:"";flex:none;width:20px;height:20px;margin-top:3px;b
 .partners{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
 .partners a,.partners span{padding:14px 20px;border:1px solid var(--pline);border-radius:var(--r2);background:#fff;color:var(--ink);text-decoration:none;font-weight:600}
 .panel.lite{background:#fff;border-color:var(--pline)}
+.form.lite{background:#fff;border-color:var(--pline)}
+.paper .field{color:var(--ink2)}
+.paper .field input,.paper .field select,.paper .field textarea{background:var(--paper);border-color:rgba(20,32,58,.25);color:var(--ink)}
+.paper .check{color:var(--ink)}
+.partner-box{margin-top:48px;display:grid;gap:14px;justify-items:start}
+.partner-box>div{width:100%}
 .panel.lite p{color:var(--ink2)}
 .credits{margin:0;display:grid;grid-template-columns:auto 1fr;border-top:1px solid var(--line)}
 .credits dt,.credits dd{margin:0;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -549,3 +555,4 @@ body.glitch main{animation:glitch .45s steps(2) 2}
 .toast.err{background:#ffd9d4}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.form [data-send]{justify-self:start}

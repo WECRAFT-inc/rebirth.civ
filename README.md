@@ -4,10 +4,10 @@ Site statique (GitHub Pages) branché sur le Worker **ReLink** : connexion Disco
 
 ## Mise en ligne
 1. Dépôt public, puis **Settings › Pages** : branche `main`, dossier `/`.
-2. **Discord Developer Portal** (application ReLink `1333801116692910172`) › OAuth2 › Redirects : ajouter l'adresse exacte du site, par ex. `https://wecraft-inc.github.io/rebirth.civ/`.
+2. **Discord Developer Portal** (application ReLink `1333801116692910172`) › OAuth2 › Redirects : ajouter `https://wecraft-inc.github.io/rebirth.civ/callback/` (le site renvoie vers sa page `callback/`).
 3. **Panel ReLink** :
    - Sites : ajouter le site avec `relink-manifest.json` (slug `rebirth`) ;
-   - Formulaires : créer le type `rebirth` (une candidature par compte) et son webhook Discord ;
+   - Formulaires : créer les types `rebirth` (candidature, une par compte), `rebirth-aide` (message au staff) et `rebirth-partenaire` (une par compte), chacun avec son webhook Discord ;
    - Rôles : donner la permission `rebirth.edit` aux organisateurs ;
    - vérifier que l'origine du site est autorisée (CORS) par le Worker.
 4. Ouvrir le site, se connecter, aller dans **Administration › Contenu du site** : état des candidatures, date du départ, liens, règlement.
