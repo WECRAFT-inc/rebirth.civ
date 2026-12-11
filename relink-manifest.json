@@ -1,0 +1,21 @@
+{
+  "slug": "rebirth",
+  "name": "Rebirth Project",
+  "description": "Site de l'événement Rebirth Project : présentation, vaisseau Meridian III, règlement, candidatures et administration du projet.",
+  "url": "https://wecraft-inc.github.io/rebirth/",
+  "sections": [
+    { "key": "accueil", "label": "Accueil", "description": "Présentation de l'événement (toujours visible)" },
+    { "key": "evenement", "label": "L'événement", "description": "Informations pratiques et calendrier" },
+    { "key": "vaisseau", "label": "Le vaisseau", "description": "Le Meridian III en 3D" },
+    { "key": "reglement", "label": "Règlement", "description": "Règles de l'événement" },
+    { "key": "faq", "label": "Questions", "description": "Questions fréquentes" },
+    { "key": "candidater", "label": "Candidater", "description": "Candidature joueur (1 par compte Discord)", "requires_auth": true },
+    { "key": "compte", "label": "Mon espace", "description": "Compte ReLink, liaison Minecraft", "requires_auth": true }
+  ],
+  "forms": [
+    { "type": "rebirth", "label": "Candidature Rebirth", "one_per_account": true }
+  ],
+  "permissions": [
+    { "key": "rebirth.edit", "description": "Administration du site Rebirth : suivi du développement, sessions, annonces, règlement, FAQ", "default_roles": ["administrator"] }
+  ]
+}

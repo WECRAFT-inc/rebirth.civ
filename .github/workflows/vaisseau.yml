@@ -1,0 +1,27 @@
+name: Vaisseau 3D
+# Dépose un .schem dans le dossier vaisseau/ (export de l'Atelier de plan) :
+# cette action le convertit en assets/meridian.ship, que le site affiche à la place du modèle de référence.
+on:
+  push:
+    paths: ["vaisseau/*.schem", "tools/schem2ship.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  convertir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install numpy
+      - name: Conversion
+        run: |
+          f=$(ls -t vaisseau/*.schem | head -1)
+          python tools/schem2ship.py "$f" assets/meridian.ship
+      - name: Publication
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add assets/meridian.ship
+          git diff --cached --quiet || (git commit -m "Vaisseau 3D : conversion du schematic" && git push)
